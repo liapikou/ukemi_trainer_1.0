@@ -1275,7 +1275,7 @@ const Sono = (() => {
   }
   // M6 continuous descent (+ accents)
   let fall=null;
-  function startFall(){ resume();
+  function startFall(){ endFall(); resume();
     const o=ctx.createOscillator(); o.type='triangle';
     const sub=ctx.createOscillator(); sub.type='sine';
     const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1400;
@@ -2416,7 +2416,7 @@ window.Sono = Sono;
   }
 
   function setMode(id){
-    currentMode=id; Sono.setMode(id); refreshChips();
+    Sono.endFall(); currentMode=id; Sono.setMode(id); refreshChips();
     window.Research&&Research.logEvent({type:'mode_change',mode:id});
     const m=MODE_BY_ID[id];
     $('#stageTagTxt').textContent=m.title;
@@ -2451,7 +2451,7 @@ window.Sono = Sono;
   let anim, fellComplete=false;
   function initStage(){
     anim=new Ukemi($('#judoka'),{
-      onStart:()=>{ clearSteps(); fellComplete=false; if(currentMode==='m6_descent') Sono.startFall();
+      onStart:()=>{ clearSteps(); fellComplete=false; Sono.endFall(); if(currentMode==='m6_descent') Sono.startFall();
         window.Research&&Research.logEvent({type:'trial_start',source:'demo',mode:currentMode,progression:currentProg}); },
       onContact:(part)=>{ Sono.trigger(part,{intensity:getIntensity(),pan:0}); flashStep(part);
         window.Research&&Research.logEvent({type:'contact',part,source:'demo',mode:currentMode,progression:currentProg,intensity:getIntensity()});
@@ -2459,8 +2459,8 @@ window.Sono = Sono;
         const exp=PROG_BY_ID[currentProg].expected;
         if(part===exp[exp.length-1]){ fellComplete=true; if(currentMode==='m7_harmony') setTimeout(()=>Sono.resolveChord(true),260); } },
       onFrame:({h,x})=>{ if(currentMode==='m6_descent') Sono.updateFall(h,x); },
-      onEnd:()=>{ if(currentMode==='m6_descent') Sono.endFall(); },
-      onReset:()=>{ clearSteps(); if(currentMode==='m6_descent') Sono.endFall(); },
+      onEnd:()=>{ Sono.endFall(); },
+      onReset:()=>{ clearSteps(); Sono.endFall(); },
     });
     window.__demoAnim=anim;
   }
