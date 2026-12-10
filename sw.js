@@ -3,7 +3,7 @@
    shows up on the next visit; the cached copy is the offline fallback.
    The MediaPipe model, its wasm and the fonts are cached on first use,
    so the trainer works offline afterwards. */
-const CACHE = 'ukemi-v24';
+const CACHE = 'ukemi-v25';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   const put = res => { if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; };
   // the app page: network first, cache as fallback
   if (req.mode === 'navigate' || (url.startsWith(self.location.origin) && /(\/|index\.html)$/.test(new URL(url).pathname))) {
-    e.respondWith(fetch(req).then(put).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
+    e.respondWith(fetch(req, {cache: 'no-store'}).then(put).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
     return;
   }
   // everything else: cache first, then network (and keep a copy)
