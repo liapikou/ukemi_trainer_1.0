@@ -1368,9 +1368,10 @@ window.Sono = Sono;
        back — upper back arrives a split second later
      The head stays well above FLOOR (.80) in every pose. */
   const L = {
-    slap:{foot:[.70,.63],ankle:[.645,.63],knee:[.58,.575],hip:[.49,.782],lspine:[.447,.765],chest:[.412,.735],neck:[.375,.70],head:[.338,.655],elbow:[.478,.778],wrist:[.582,.808]},
-    back:{foot:[.705,.68],ankle:[.648,.675],knee:[.582,.595],hip:[.49,.783],lspine:[.442,.778],chest:[.402,.775],neck:[.362,.755],head:[.317,.715],elbow:[.475,.80],wrist:[.585,.808]},
-    end: {foot:[.71,.71],ankle:[.65,.71],knee:[.585,.62],hip:[.49,.784],lspine:[.44,.779],chest:[.40,.776],neck:[.36,.756],head:[.315,.716],elbow:[.475,.802],wrist:[.585,.808]},
+    tuck:{foot:[0.669,0.572],ankle:[0.659,0.625],knee:[0.562,0.591],hip:[.487,.78],lspine:[.445,.723],chest:[.415,.689],neck:[.382,.652],head:[.355,.59],elbow:[.47,.66],wrist:[.52,.58]},
+    slap:{foot:[0.549,0.440],ankle:[0.587,0.460],knee:[0.550,0.584],hip:[.49,.782],lspine:[.447,.765],chest:[.412,.735],neck:[.375,.70],head:[.338,.655],elbow:[.478,.778],wrist:[.582,.808]},
+    back:{foot:[0.449,0.436],ankle:[0.490,0.436],knee:[0.490,0.569],hip:[.49,.783],lspine:[.442,.778],chest:[.402,.775],neck:[.362,.755],head:[.317,.715],elbow:[.475,.80],wrist:[.585,.808]},
+    end: {foot:[0.449,0.436],ankle:[0.490,0.436],knee:[0.490,0.569],hip:[.49,.784],lspine:[.44,.779],chest:[.40,.776],neck:[.36,.756],head:[.315,.716],elbow:[.475,.802],wrist:[.585,.808]},
   };
 
   const PROGRESSIONS = [
@@ -1400,17 +1401,19 @@ window.Sono = Sono;
       kf:[
         {t:0.00,contact:null,       p:{foot:[.61,.795],ankle:[.565,.79],knee:[.61,.65],hip:[.50,.59],lspine:[.49,.50],chest:[.485,.41],neck:[.485,.345],head:[.505,.31],elbow:[.56,.47],wrist:[.635,.475]}},
         {t:0.24,contact:'hips',     p:{foot:[.60,.785],ankle:[.55,.78],knee:[.60,.665],hip:[.485,.775],lspine:[.455,.695],chest:[.455,.60],neck:[.465,.52],head:[.495,.485],elbow:[.535,.64],wrist:[.61,.61]}},
+        {t:0.40,contact:null,       p:L.tuck},
         {t:0.52,contact:'wrists',   p:L.slap},
         {t:0.61,contact:'shoulders',p:L.back},
         {t:1.00,contact:null,       p:L.end},
       ]},
     { id:'standing', level:4, label:'Standing fall', jp:'立って', dur:2.4,
       expected:['hips','wrists','shoulders'],
-      desc:'The full backward breakfall. Bend the knees deeply so the hips land close to the heels, roll the rounded back onto the mat and slap with the palms and forearms just before the back lands. Keep the chin tucked the whole way. The elbow never strikes or supports.',
+      desc:'The full backward breakfall. Bend the knees deeply so the hips land close to the heels, roll the rounded back onto the mat and slap with the palms and forearms just before the back lands. The legs swing up until they point straight at the ceiling, core braced. Keep the chin tucked the whole way. The elbow never strikes or supports.',
       kf:[
         {t:0.00,contact:null,       p:{foot:[.575,.795],ankle:[.53,.79],knee:[.53,.63],hip:[.52,.47],lspine:[.52,.37],chest:[.52,.27],neck:[.52,.20],head:[.53,.14],elbow:[.521,.378],wrist:[.531,.484]}},
         {t:0.16,contact:null,       p:{foot:[.575,.795],ankle:[.53,.79],knee:[.585,.665],hip:[.50,.615],lspine:[.49,.52],chest:[.485,.42],neck:[.485,.35],head:[.50,.295],elbow:[.525,.525],wrist:[.60,.585]}},
         {t:0.34,contact:'hips',     p:{foot:[.585,.79],ankle:[.54,.785],knee:[.60,.665],hip:[.485,.775],lspine:[.455,.695],chest:[.455,.60],neck:[.465,.52],head:[.495,.485],elbow:[.495,.685],wrist:[.585,.71]}},
+        {t:0.47,contact:null,       p:L.tuck},
         {t:0.57,contact:'wrists',   p:L.slap},
         {t:0.65,contact:'shoulders',p:L.back},
         {t:1.00,contact:null,       p:L.end},
@@ -1441,14 +1444,26 @@ window.Sono = Sono;
     const r={}; JOINTS.forEach(j=>{ r[j]=[q[j][0]/ASP, q[j][1]]; });
     return r;
   }
+  /* The foot turns with the shin: its angle relative to the shin is
+     interpolated instead of its position, so it never flips round the
+     ankle when the legs swing up. */
+  function footRel(p){
+    const sx=(p.ankle[0]-p.knee[0])*ASP, sy=p.ankle[1]-p.knee[1];
+    const fx=(p.foot[0]-p.ankle[0])*ASP, fy=p.foot[1]-p.ankle[1];
+    let d=Math.atan2(fy,fx)-Math.atan2(sy,sx);
+    while(d>Math.PI) d-=2*Math.PI; while(d<=-Math.PI) d+=2*Math.PI; return d; }
   function poseAt(kf,prog){
-    let o;
-    if(prog<=0) o=lerpPose(kf[0],kf[0],0);
-    else if(prog>=1) o=lerpPose(kf[kf.length-1],kf[kf.length-1],0);
+    let o, rel;
+    if(prog<=0){ o=lerpPose(kf[0],kf[0],0); rel=footRel(kf[0].p); }
+    else if(prog>=1){ const k=kf[kf.length-1]; o=lerpPose(k,k,0); rel=footRel(k.p); }
     else{ let i=0; while(i<kf.length-1 && prog>kf[i+1].t) i++;
       const u=smooth((prog-kf[i].t)/(kf[i+1].t-kf[i].t));
-      o=lerpPose(kf[i],kf[i+1],u); }
-    return rigidify(o);
+      o=lerpPose(kf[i],kf[i+1],u);
+      const ra=footRel(kf[i].p), rb=footRel(kf[i+1].p); rel=ra+(rb-ra)*u; }
+    const r=rigidify(o);
+    const a=Math.atan2(r.ankle[1]-r.knee[1],(r.ankle[0]-r.knee[0])*ASP)+rel, len=BONE_LEN['ankle>foot'];
+    r.foot=[r.ankle[0]+Math.cos(a)*len/ASP, r.ankle[1]+Math.sin(a)*len];
+    return r;
   }
 
   const UI_FONT=`-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif`;
