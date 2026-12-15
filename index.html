@@ -1366,12 +1366,15 @@ window.Sono = Sono;
      body enters the roll. Each pose is the moment its sound plays:
        slap — hips down, back still rolling, arm already on the mat
        back — upper back arrives a split second later
-     The head stays well above FLOOR (.80) in every pose. */
+     The head stays well above FLOOR (.80) in every pose.
+     Legs: they keep rising through slap and back but stop about 20°
+     short of vertical (thigh ~20°, shin ~28° off vertical, knees soft),
+     so the hold reads as an active core, not legs dropped to 90°. */
   const L = {
     tuck:{foot:[0.669,0.572],ankle:[0.659,0.625],knee:[0.562,0.591],hip:[.487,.78],lspine:[.445,.723],chest:[.415,.689],neck:[.382,.652],head:[.355,.59],elbow:[.47,.66],wrist:[.52,.58]},
-    slap:{foot:[0.549,0.440],ankle:[0.587,0.460],knee:[0.550,0.584],hip:[.49,.782],lspine:[.447,.765],chest:[.412,.735],neck:[.375,.70],head:[.338,.655],elbow:[.478,.778],wrist:[.582,.808]},
-    back:{foot:[0.449,0.436],ankle:[0.490,0.436],knee:[0.490,0.569],hip:[.49,.783],lspine:[.442,.778],chest:[.402,.775],neck:[.362,.755],head:[.317,.715],elbow:[.475,.80],wrist:[.585,.808]},
-    end: {foot:[0.449,0.436],ankle:[0.490,0.436],knee:[0.490,0.569],hip:[.49,.784],lspine:[.44,.779],chest:[.40,.776],neck:[.36,.756],head:[.315,.716],elbow:[.475,.802],wrist:[.585,.808]},
+    slap:{foot:[0.601,0.457],ankle:[0.632,0.494],knee:[0.565,0.593],hip:[.49,.782],lspine:[.447,.765],chest:[.412,.735],neck:[.375,.70],head:[.338,.655],elbow:[.478,.778],wrist:[.582,.808]},
+    back:{foot:[0.555,0.439],ankle:[0.592,0.464],knee:[0.545,0.582],hip:[.49,.783],lspine:[.442,.778],chest:[.402,.775],neck:[.362,.755],head:[.317,.715],elbow:[.475,.80],wrist:[.585,.808]},
+    end: {foot:[0.569,0.445],ankle:[0.604,0.473],knee:[0.553,0.587],hip:[.49,.784],lspine:[.44,.779],chest:[.40,.776],neck:[.36,.756],head:[.315,.716],elbow:[.475,.802],wrist:[.585,.808]},
   };
 
   const PROGRESSIONS = [
@@ -1408,7 +1411,7 @@ window.Sono = Sono;
       ]},
     { id:'standing', level:4, label:'Standing fall', jp:'立って', dur:2.4,
       expected:['hips','wrists','shoulders'],
-      desc:'The full backward breakfall. Bend the knees deeply so the hips land close to the heels, roll the rounded back onto the mat and slap with the palms and forearms just before the back lands. The legs swing up until they point straight at the ceiling, core braced. Keep the chin tucked the whole way. The elbow never strikes or supports.',
+      desc:'The full backward breakfall. Bend the knees deeply so the hips land close to the heels, roll the rounded back onto the mat and slap with the palms and forearms just before the back lands. The legs swing up in one smooth arc and stop short of vertical, tilted slightly away from the head, so the core stays braced instead of the legs flopping over. Keep the chin tucked the whole way. The elbow never strikes or supports.',
       kf:[
         {t:0.00,contact:null,       p:{foot:[.575,.795],ankle:[.53,.79],knee:[.53,.63],hip:[.52,.47],lspine:[.52,.37],chest:[.52,.27],neck:[.52,.20],head:[.53,.14],elbow:[.521,.378],wrist:[.531,.484]}},
         {t:0.16,contact:null,       p:{foot:[.575,.795],ankle:[.53,.79],knee:[.585,.665],hip:[.50,.615],lspine:[.49,.52],chest:[.485,.42],neck:[.485,.35],head:[.50,.295],elbow:[.525,.525],wrist:[.60,.585]}},
